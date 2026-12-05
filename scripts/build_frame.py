@@ -1,4 +1,4 @@
-"""IH rat rod - frame, rear leaf-spring suspension, front transverse torsion bars with roller arms, vertical hairpins and panhard.
+"""IH rat rod - frame, rear leaf-spring suspension, front transverse torsion bars with roller arms, split wishbones, panhard, and a center-mounted steering box.
 
 Builds one FreeCAD document ("IH_frame", saved to models/IH frame.FCStd) in the
 same world coordinates as the IH rat rod assembly:
@@ -31,17 +31,18 @@ RAIL_D, RAIL_BF, RAIL_TW, RAIL_TF = 4 * IN, 1.584 * IN, 0.184 * IN, 0.296 * IN
 CM_D, CM_BF, CM_TW, CM_TF = 3 * IN, 1.410 * IN, 0.170 * IN, 0.273 * IN
 TP = 0.25 * IN                      # thickness of gusset / mounting plates (1/4")
 
-# Rail layout (centerline of each rail)
-X_C_FRONT = 271.0                   # rail centreline up front: outer web face at 291; the torsion arms sit just outside it, inboard of the pad bracket and hairpins
+# Rail layout, early-'30s Ford in plan: narrowest at the front crossmember, widening in one
+# gentle curve to the hip (where the kick-up starts) and tangent to the parallel rear rails.
+# The curve stays inboard of the wishbones, so the torsion arms can still swing inside them.
+X_C_FRONT = 230.0                   # narrow front: outer web near 250
 SHOCK_TOP_X = 415.0                 # shock tower top |X| (where it was with the rails at 325)
-X_C_REAR = 495.3                    # = rear axle spring-perch X (39.0" between perches)
-Z_F = 0.0                           # rail centerline height, front section (lowered so the level torsion bars clear the bottom flange)
+X_C_REAR = 495.3                    # = rear axle spring-perch X (39.0" between perches); the hip width
+Z_F = 0.0                           # front rail centreline; set below once the axle pad height is known
 Z_R = 225.0                         # rail centerline height, rear (kicked-up) section
-Y_RAIL_FRONT, Y_RAIL_END = 15.0, 3550.0
-Y_JOG0, Y_JOG1 = 1450.0, 1700.0     # abrupt step from 20" to 39" wide
-Y_KICK0, Y_KICK1 = 1750.0, 2150.0   # kick-up over the rear axle
-
+Y_RAIL_END = 3550.0
+Y_KICK0, Y_KICK1 = 1750.0, 2150.0   # kick-up over the rear axle; Y_KICK0 is the hip
 CM_YS = [70.0, 620.0, 900.0, 1350.0, 2400.0, None, 3450.0]   # 70 = front crossmember; None -> rear axle Y
+Y_RAIL_FRONT = CM_YS[0] - CM_TW / 2.0   # rails end flush with the front face of the front crossmember
 
 # Rivets: 3/8"
 RIV_R, HOLE_R = 0.375 * IN / 2, 0.405 * IN / 2
@@ -107,7 +108,6 @@ try:                                    # find the spring-pad indent and the sho
 except Exception:
     pass
 
-BAR_Z = SHOCK_AX_Z                  # torsion bars level, parallel to the axle; arms swing about this axis (clears the rail's bottom flange)
 ARM_CC = {'L': 16.5 * IN, 'R': 16.5 * IN}   # custom torsion arms, both 16.5 in: hub centre to tip hole
 ARM_T = 0.75 * IN                   # arm thickness (forged aluminium I-beam, 2" wide at the hub)
 ARM_HUB_R = 1.0 * IN                # arm hub boss, 2" across
@@ -118,25 +118,31 @@ SADDLE_T = 1.0 * IN                 # custom axle bracket: saddle plate on the a
 AX_FLAT_TOP = axle_top(320.0)       # top of the axle's flared spring pad (the saddle plate sits on it)
 AX_PAD_T = 12.7                     # spring pad plate thickness on the axle (see front axle.FCStd, SpringPad)
 ROLLER_PIN_R = 6.35                 # 1/2" roller pin (tip hole size assumed)
-SHOCK_TOWER_Y = 60.0                # shock towers, set back from the axle
+SHOCK_TOWER_Y = Y_RAIL_FRONT + 75.0 # on the rail, just behind the front crossmember
 SHOCK_EYE_Y = FA_Y1 + 11.6          # lower shock eye, against the back face of the axle
-HP_ROD = 27.0 * IN                  # hairpin: 27" bend-to-heim length (Speedway 91635023 pattern)
-HP_HALF = 2.5 * IN                  # hairpin: legs 5" centre to centre at the axle bracket, one above the other
-HP_AXLE_X = PERCH_X                 # hairpin axle ears: centred on the spring pad, on the pad bracket
-HP_Z = AX_FLAT_TOP - 12.0 + HP_HALF    # hairpin centre height: lower leg just below the pad top (clears the panhard bar), upper leg 5" above
-HP_AXLE_Y = 57.0                    # heims at the axle, behind the bracket's riser plate (the pad's rear edge is at 28)
-HP_BEND_Y = HP_AXLE_Y + HP_ROD      # bend (frame pivot) Y
-HP_TUBE_R = 0.625 * IN              # placeholder: 1-1/4" OD fabricated tube (size to be confirmed)
-HP_HEIM_R = 20.0                    # heim housing radius
-HP_HEIM_HALF = HP_TUBE_R + 1.0      # heim housing half-width: the ears clear the leg tube
+# Split wishbones: one rod per side, a single heim on the pad bracket and a single heim on a
+# bracket standing out from the rail. The rod stays at the perch X, outboard of the torsion arm
+# (the arm fills the gap between the rail web and the perch back to the bar).
+WB_LEN = 28.0 * IN                  # eye to eye
+WB_TUBE_R = 0.625 * IN              # placeholder: 1-1/4" OD tube
+WB_HEIM_R = 14.0                    # heim housing radius
+WB_HEIM_HALF = WB_TUBE_R + 1.0      # heim housing half-width
+WB_AX_Y = Y_FA + 72.0               # heim behind the pad (the pad's rear edge is at Y_FA + 50)
+WB_AX_Z = AX_FLAT_TOP - 6.0         # just below the pad top, above the panhard
+WB_FR_X = PERCH_X                   # frame heim at the perch X, clear of the torsion arm
+WB_FR_Z = WB_AX_Z                   # frame heim level with the axle heim; the bracket drops to it from the web
+_wb_dz = WB_FR_Z - WB_AX_Z
+WB_FR_Y = WB_AX_Y + math.sqrt(WB_LEN ** 2 - _wb_dz ** 2)
 PIN_R = 7.9                         # 5/8" pins
-PAN_CC = 27.5 * IN                  # panhard: Speedway 28-34 Ford 4-bar bar, 27.5" eye to eye
 PAN_TUBE_R = 0.625 * IN / 2.0       # 5/8" tube
 PAN_BOLT_R = 0.25 * IN              # 1/2" bolts and heims
 PAN_HEIM_R, PAN_HEIM_HALF = 12.0, 8.0   # heim housing radius and half-width (assumed)
-PAN_FR_OFF = 14.0                   # frame pivot: 14 mm outboard of the right rail's bracket plate (inboard of the right hairpin leg)
-PAN_AX_X = PAN_CC - (X_C_FRONT + RAIL_BF / 2.0 + TP + PAN_FR_OFF)   # axle end of the panhard: the frame end is PAN_CC away, at the right rail
-PAN_Z = axle_mid(PAN_AX_X) - AX_PAD_T / 2.0   # panhard bar, level, at mid-depth of the axle beam (spring pad excluded)
+PAN_AX_X = PERCH_X                  # axle end: the left spring-pad bracket
+PAN_FR_X = 0.0                      # frame end: center of the frame
+# The front is inboard of the spring pads, so it can sit below the pad top. The panhard
+# is ahead of the rails, so its height is the bottom of the front crossmember.
+Z_F = AX_FLAT_TOP + 10.0
+PAN_Z = Z_F - CM_D / 2.0 - PAN_HEIM_R - 2.0
 
 CM_YS = [Y_REAR_AXLE if y is None else y for y in CM_YS]
 
@@ -159,11 +165,32 @@ def cyl2(p0, p1, r):
     d = p1 - p0
     return Part.makeCylinder(r, d.Length, p0, d)
 
+def heim_rod(p0, p1, tube_r, heim_r, heim_half, pin_axis):
+    """Tube between two heim housings. The housings are cylinders along pin_axis."""
+    return fuse_all([cyl2(p0, p1, tube_r),
+                     cylc(p0, pin_axis, heim_r, 2 * heim_half),
+                     cylc(p1, pin_axis, heim_r, 2 * heim_half)])
+
 def boxr(x0, x1, y0, y1, z0, z1):
     return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, V(x0, y0, z0))
 
 def prism(pts, vec):
     return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(vec)
+
+def hex_nut(center, axis, across_flats, thickness):
+    """Hex across `across_flats`, `thickness` along `axis`, centered on `center`."""
+    axis = V(axis)
+    axis.normalize()
+    tmp = EX if abs(axis.x) < 0.9 else EY
+    u = axis.cross(tmp)
+    u.normalize()
+    v = axis.cross(u)
+    v.normalize()
+    r = across_flats / math.sqrt(3.0)
+    base = center - axis * (thickness / 2.0)
+    pts = [base + u * (r * math.cos(math.radians(60 * i + 30)))
+           + v * (r * math.sin(math.radians(60 * i + 30))) for i in range(6)]
+    return prism(pts, axis * thickness)
 
 def fuse_all(shapes):
     s = shapes[0]
@@ -219,10 +246,47 @@ def mitre_box(J, n, remove_positive):
     b.Placement = Placement(J, Rotation(EX, n if remove_positive else n * -1))
     return b
 
+def _ford_taper(t):
+    """Width fraction from the front crossmember (0) to the hip (1). Already narrowing at the
+    front, steepest through the middle, and tangent to the parallel rear rails at the hip.
+    It stays narrow past the wishbones so the rails remain inboard of them."""
+    return 0.40 * t - 1.465920 * t ** 2 + 5.731840 * t ** 3 - 3.665920 * t ** 4
+
+def rail_xc_at(y):
+    """Rail centreline |X| at Y. Gentle taper from the hip forward, full width from the hip back."""
+    if y >= Y_KICK0:
+        return X_C_REAR
+    t = (y - Y_RAIL_FRONT) / (Y_KICK0 - Y_RAIL_FRONT)
+    if t <= 0.0:
+        return X_C_FRONT
+    return X_C_FRONT + (X_C_REAR - X_C_FRONT) * _ford_taper(t)
+
+def rail_z_at(y):
+    """Rail centreline Z at Y. Level, then the straight kick-up, then the high rear section."""
+    if y <= Y_KICK0:
+        return Z_F
+    if y >= Y_KICK1:
+        return Z_R
+    t = (y - Y_KICK0) / (Y_KICK1 - Y_KICK0)
+    return Z_F + (Z_R - Z_F) * t
+
+def rail_frame(y, side):
+    """Point on one rail centreline, with rearward tangent, inward (toward the car centre) and up."""
+    dy = 2.0
+    d = V(side * (rail_xc_at(y + dy) - rail_xc_at(y - dy)), 2.0 * dy,
+          rail_z_at(y + dy) - rail_z_at(y - dy))
+    d.normalize()
+    up = EZ - d * EZ.dot(d)
+    up.normalize()
+    lat = d.cross(up)
+    inward = lat if lat.x * side < 0 else lat * -1
+    return V(side * rail_xc_at(y), y, rail_z_at(y)), d, inward, up
+
 def rail_path(side):
-    xf, xr = side * X_C_FRONT, side * X_C_REAR
-    return [V(xf, Y_RAIL_FRONT, Z_F), V(xf, Y_JOG0, Z_F), V(xr, Y_JOG1, Z_F),
-            V(xr, Y_KICK0, Z_F), V(xr, Y_KICK1, Z_R), V(xr, Y_RAIL_END, Z_R)]
+    steps = 24
+    ys = [Y_RAIL_FRONT + (Y_KICK0 - Y_RAIL_FRONT) * i / float(steps) for i in range(steps + 1)]
+    ys.extend((Y_KICK1, Y_RAIL_END))
+    return [V(side * rail_xc_at(y), y, rail_z_at(y)) for y in ys]
 
 def build_rail(side):
     path = rail_path(side)
@@ -241,6 +305,20 @@ def build_rail(side):
 def x_wo(xc):  return xc + RAIL_BF / 2.0                 # web outer face
 def x_wi(xc):  return xc + RAIL_BF / 2.0 - RAIL_TW       # web inner face
 
+def web_strip(side, y0, y1, z0, z1, on_inner, thick):
+    """Plate following the tapering web, `thick` mm off the inner face (or the outer face)."""
+    bits, y, step = [], y0, 10.0
+    while y < y1 - 1e-6:
+        yb = min(y + step, y1)
+        c, d, inv, _up = rail_frame((y + yb) / 2.0, side)
+        face = c + inv * ((-RAIL_BF / 2.0 + RAIL_TW) if on_inner else -RAIL_BF / 2.0)
+        span = (yb - y) + 1.0
+        o = face - d * (span / 2.0) + EZ * (z0 - c.z)
+        bits.append(prism([o, o + d * span, o + d * span + EZ * (z1 - z0), o + EZ * (z1 - z0)],
+                          inv * (thick if on_inner else -thick)))
+        y = yb
+    return fuse_all(bits)
+
 SIDES = {'L': +1, 'R': -1}
 GREY_RAIL, GREY_CM = (0.33, 0.34, 0.37), (0.45, 0.46, 0.5)
 DARK, STEEL, RED = (0.2, 0.2, 0.22), (0.55, 0.57, 0.6), (0.6, 0.25, 0.2)
@@ -252,32 +330,46 @@ for sk, s in SIDES.items():
 # --------------------------------------------------------------------------
 # crossmembers (C3, end plates nest in the rail channel and are riveted to the rail web)
 # --------------------------------------------------------------------------
-def rail_z_at(y):
-    return Z_R if y >= Y_KICK1 else Z_F
-
-def rail_xc_at(y):
-    return X_C_REAR if y >= Y_JOG1 else X_C_FRONT
+def _outboard_of(origin, inward):
+    """A solid covering the outboard side of the plane through origin (normal `inward`, toward centre)."""
+    big = 5000.0
+    box = Part.makeBox(big, big, big, V(-big / 2.0, -big / 2.0, 0.0))
+    box.Placement = Placement(origin, Rotation(EZ, inward * -1))
+    return box
 
 for i, ycm in enumerate(CM_YS, 1):
-    xc, zc = rail_xc_at(ycm), rail_z_at(ycm)
-    plate_in = x_wi(xc) - TP
-    half = plate_in + 3.0
+    zc = rail_z_at(ycm)
+    # channel runs across the car and is trimmed to each rail's web, which is angled where the rails taper
+    half = rail_xc_at(ycm) + 80.0
     h = CM_D / 2.0
     y0, y1 = ycm - CM_TW / 2.0, ycm + CM_TW / 2.0
     yf = ycm - CM_TW / 2.0 + CM_BF
     pts = [V(-half, y0, zc - h), V(-half, yf, zc - h), V(-half, yf, zc - h + CM_TF),
            V(-half, y1, zc - h + CM_TF), V(-half, y1, zc + h - CM_TF), V(-half, yf, zc + h - CM_TF),
            V(-half, yf, zc + h), V(-half, y0, zc + h)]
-    shapes = [prism(pts, V(2 * half, 0, 0))]
+    channel = prism(pts, V(2 * half, 0, 0))
+    plates = []
+    ends = []
     for s in (+1, -1):
-        xa, xb = sorted((s * plate_in, s * x_wi(xc)))
-        shapes.append(boxr(xa, xb, ycm - 50, ycm + 50, zc - h, zc + h))
+        c, d, inward, up = rail_frame(ycm, s)
+        face = c + inward * (-RAIL_BF / 2.0 + RAIL_TW)       # inner face of the web
+        channel = channel.cut(_outboard_of(face + inward * 3.0, inward))
+        fwd = 50.0                                            # the plate stays on the rail, not ahead of its front end
+        if d.y > 0.2:
+            fwd = max(0.0, min(50.0, (c.y - Y_RAIL_FRONT) / d.y - 1.0))
+        o = face + inward * 0.4 - d * fwd - up * h
+        plates.append(prism([o, o + d * (fwd + 50.0), o + d * (fwd + 50.0) + up * CM_D, o + up * CM_D], inward * TP))
+        ends.append((s, c, d, inward, up))
     key = 'cm%d' % i
-    add(key, fuse_all(shapes), 'Crossmember %d (Y=%d)' % (i, round(ycm)), 'Crossmembers', GREY_CM)
-    for sk, s in SIDES.items():
-        for dy in (-30.0, 30.0):
+    add(key, fuse_all([channel] + plates), 'Crossmember %d (Y=%d)' % (i, round(ycm)), 'Crossmembers', GREY_CM)
+    for s, c, d, inward, up in ends:
+        sk = 'L' if s > 0 else 'R'
+        stations = [dy for dy in (-30.0, 30.0) if (c + d * dy).y >= Y_RAIL_FRONT + 8.0]
+        if len(stations) < 2:                                 # the front crossmember has no rail ahead of it
+            stations = [14.0, 42.0]
+        for dy in stations:
             for dz in (-20.0, 20.0):
-                joint(V(s * x_wo(xc), ycm + dy, zc + dz), V(-s, 0, 0), RAIL_TW + TP,
+                joint(c + d * dy + up * dz + inward * (-RAIL_BF / 2.0), inward, RAIL_TW + TP,
                       'Rivets - crossmembers', ['rail_' + sk, key])
 
 # --------------------------------------------------------------------------
@@ -413,31 +505,39 @@ for sk, s in SIDES.items():
 # so the two equal-length arms reach the roller at slightly different angles and nearly the same lever.
 # --------------------------------------------------------------------------
 BAR_STACK = 1.25 * IN               # vertical pitch of the stacked bars: 1" bar plus clearance
-BAR_ZS = {'L': BAR_Z + BAR_STACK, 'R': BAR_Z}   # bar axis height, by side
-xwi_f, xwo_f = x_wi(X_C_FRONT), x_wo(X_C_FRONT)
-ARM_WEB_GAP = 9.0                   # torsion arm inner face to the rail web's outer face (clears the rivet heads)
-HUB_CX = xwo_f + ARM_WEB_GAP + ARM_T / 2.0   # arm hub centre, |X|: the arm is inboard of the roller, just outside the rail
-# the roller rests on the top of the custom axle bracket's saddle plate, centred on the spring perch. With equal arm
-# lengths, each bar's Y position follows from its height above the roller
 SADDLE_TOP = AX_FLAT_TOP + SADDLE_T
 zr, yr = SADDLE_TOP + ROLLER_R, Y_FA
+# Upper bar stays below the top flange. The lower bar is one pitch under it, still above the
+# roller, so that arm climbs off the U-bolts on its way back to the frame.
+_bar_top = Z_F + RAIL_D / 2.0 - RAIL_TF - BAR_R - 2.0
+BAR_Z = _bar_top - BAR_STACK
+BAR_ZS = {'L': BAR_Z + BAR_STACK, 'R': BAR_Z}   # bar axis height, by side
+ARM_WEB_GAP = 14.0                  # torsion arm inner face to the rail web's outer face (clears the rivet heads)
+# the roller rests on the top of the custom axle bracket's saddle plate, centred on the spring perch. With equal arm
+# lengths, each bar's Y position follows from its height above the roller
 BAR_Y = {sk: yr + math.sqrt(ARM_CC[sk] ** 2 - (BAR_ZS[sk] - zr) ** 2) for sk in SIDES}
+XC_BAR = rail_xc_at(sum(BAR_Y.values()) / len(BAR_Y))   # the rail has already started to widen here
 
 def bar_plates(sw):
     """Plate on the inside of the web of rail `sw`, bored for both bars. This rail's own bar bears on it and the
     opposite bar is anchored to it, so the two stacked bores share one plate. The rivets sit between and outside
     the bores."""
-    xwi, xwo = x_wi(X_C_FRONT), x_wo(X_C_FRONT)
     ys, zs = [BAR_Y[k] for k in SIDES], [BAR_ZS[k] for k in SIDES]
-    xa, xb2 = sorted((sw * (xwi - TP), sw * xwi))
-    plate = boxr(xa, xb2, min(ys) - 28.0, max(ys) + 28.0, min(zs) - 13.5, max(zs) + 20.0)
+    web_lo = Z_F - RAIL_D / 2.0 + RAIL_TF + 1.0          # stay off the flanges
+    web_hi = Z_F + RAIL_D / 2.0 - RAIL_TF - 1.0
+    z0, z1 = max(min(zs) - 13.5, web_lo), min(max(zs) + 16.0, web_hi)
+    plate = web_strip(sw, min(ys) - 28.0, max(ys) + 28.0, z0, z1, True, TP)
     for k in SIDES:
-        plate = plate.cut(cylc(V(sw * (xwi - TP / 2.0), BAR_Y[k], BAR_ZS[k]), EX, BAR_R + 0.3, 60))
+        cy, _d, inv, _up = rail_frame(BAR_Y[k], sw)
+        mid = cy + inv * (-RAIL_BF / 2.0 + RAIL_TW + TP / 2.0)
+        plate = plate.cut(cylc(V(mid.x, BAR_Y[k], BAR_ZS[k]), EX, BAR_R + 0.3, 80))
     side = 'L' if sw > 0 else 'R'
     add('tplate_' + side, plate, 'Torsion bar bearing and anchor plate - ' + NAME[side], 'Front suspension', RED)
     for yv in (min(ys) - 23.5, max(ys) + 23.5):
-        for zv in (-30.0, 14.0):
-            joint(V(sw * xwo, yv, zv), V(-sw, 0, 0), RAIL_TW + TP, 'Rivets - front suspension',
+        cy, _d, inv, _up = rail_frame(yv, sw)
+        org = cy + inv * (-RAIL_BF / 2.0)
+        for zv in (max(min(zs) - 5.0, web_lo + 6.0), min(max(zs) + 10.0, web_hi - 6.0)):
+            joint(V(org.x, org.y, zv), inv, RAIL_TW + TP, 'Rivets - front suspension',
                   ['rail_' + side, 'tplate_' + side])
 
 bar_plates(+1.0)
@@ -447,6 +547,7 @@ for sk, s in SIDES.items():
     yb, zb = BAR_Y[sk], BAR_ZS[sk]
     xr = s * PERCH_X                                     # roller centre: over the spring pad
     xroll0 = xr - s * ROLLER_W / 2.0                     # inner face of the roller
+    xwi_f, xwo_f = x_wi(rail_xc_at(yb)), x_wo(rail_xc_at(yb))
     xi0 = s * (xwo_f + ARM_WEB_GAP)                      # inner face of the arm: just outside the rail web (the arm is inboard of the roller)
     xi1 = xi0 + s * ARM_T                                # outer face of the arm
 
@@ -525,7 +626,7 @@ for sk, s in SIDES.items():
         'Shock pin - ' + nm, 'Front suspension', STEEL)
 
 # --------------------------------------------------------------------------
-# front hairpin radius rods and shock towers
+# front split wishbones and shock towers
 # --------------------------------------------------------------------------
 def xbox(xa_, xb_, y0, y1, z0, z1):
     """Box spanning two X values (in either order)."""
@@ -535,20 +636,21 @@ def xbox(xa_, xb_, y0, y1, z0, z1):
 # at the top of each leg pair, a cross brace across the car, and ears that hold the top of each shock
 LEG_R = 0.5 * IN                     # 1" tube
 ZB = Z_F + 360.0 + 32.0              # height of the tower top tubes and cross brace
+XC_TOWER = rail_xc_at(SHOCK_TOWER_Y)
 tower = []
 for sk, s in SIDES.items():
     nm = NAME[sk]
     xu, zu = s * SHOCK_TOP_X, Z_F + 360.0
     zt = Z_F + RAIL_D / 2.0          # top of the rail
-    tower.append(xbox(s * X_C_FRONT - 22.0, s * X_C_FRONT + 22.0, SHOCK_TOWER_Y - 50.0, SHOCK_TOWER_Y + 50.0,
+    tower.append(xbox(s * XC_TOWER - 22.0, s * XC_TOWER + 22.0, SHOCK_TOWER_Y - 50.0, SHOCK_TOWER_Y + 50.0,
                       zt, zt + TP))                                    # foot on the rail top
     for d in (-1.0, 1.0):
         yl = SHOCK_TOWER_Y + d * 46.0
-        tower.append(cyl2(V(s * X_C_FRONT, yl, zt + TP), V(xu, yl, ZB), LEG_R))      # leg (starts on the foot)
+        tower.append(cyl2(V(s * XC_TOWER, yl, zt + TP), V(xu, yl, ZB), LEG_R))      # leg (starts on the foot)
         ya, yb = sorted((SHOCK_TOWER_Y + d * 12.0, SHOCK_TOWER_Y + d * (12.0 + TP)))
         tower.append(boxr(xu - 20.0, xu + 20.0, ya, yb, zu - 10.0, ZB))              # shock ear, above the rod end
         for dx in (-8.0, 8.0):                                         # rivets into the rail top
-            joint(V(s * X_C_FRONT + dx, SHOCK_TOWER_Y + d * 24.0, zt + TP), V(0, 0, -1), TP + RAIL_TF,
+            joint(V(s * XC_TOWER + dx, SHOCK_TOWER_Y + d * 24.0, zt + TP), V(0, 0, -1), TP + RAIL_TF,
                   'Rivets - front suspension', ['rail_' + sk, 'shocktower'])
     tower.append(cyl2(V(xu, SHOCK_TOWER_Y - 46.0, ZB), V(xu, SHOCK_TOWER_Y + 46.0, ZB), LEG_R))   # top tube
     drill('shocktower', V(xu, SHOCK_TOWER_Y, zu), EY, 8.0, 60)
@@ -559,67 +661,107 @@ add('shocktower', fuse_all(tower), 'Shock towers (tubing, both sides)', 'Front s
 
 for sk, s in SIDES.items():
     nm = NAME[sk]
-    # hairpin radius rod (fabricated, placeholder tube), mounted upright: one U per side. Two legs, one above the
-    # other (5" centre to centre), run rearward from the axle bracket to a bend that pivots in a housing on a bracket
-    # behind the rail web.
-    xh = s * HP_AXLE_X
-    legs_z = [HP_Z - HP_HALF, HP_Z + HP_HALF]
-    key = 'hp_' + sk
-    legs = [cyl2(V(xh, HP_AXLE_Y, z), V(xh, HP_BEND_Y, z), HP_TUBE_R) for z in legs_z]
-    crossbar = cyl2(V(xh, HP_BEND_Y, legs_z[0]), V(xh, HP_BEND_Y, legs_z[1]), HP_TUBE_R)
-    heims = [cylc(V(xh, HP_AXLE_Y, z), EX, HP_HEIM_R, 2 * HP_HEIM_HALF) for z in legs_z]
-    for z in legs_z:
-        drill(key, V(xh, HP_AXLE_Y, z), EX, PIN_R, 60)
-    add(key, fuse_all(legs + [crossbar] + heims), 'Hairpin radius rod - ' + nm, 'Front suspension', STEEL)
+    # split wishbone: one rod per side. The axle heim is on the pad bracket; the frame heim is outboard of the
+    # rail, on a bracket riveted to the web. A transverse pin at each end.
+    A_wb = V(s * PERCH_X, WB_AX_Y, WB_AX_Z)
+    F_wb = V(s * WB_FR_X, WB_FR_Y, WB_FR_Z)
+    key = 'wb_' + sk
+    add(key, heim_rod(A_wb, F_wb, WB_TUBE_R, WB_HEIM_R, WB_HEIM_HALF, EX),
+        'Split wishbone - ' + nm, 'Front suspension', STEEL)
+    drill(key, A_wb, EX, PIN_R, 80)
+    drill(key, F_wb, EX, PIN_R, 80)
 
-    # frame-side bracket: a bearing housing around the (vertical) bend bar, a plate back to the rail web, and a
-    # plate on the OUTSIDE of the web (riveted). The bend sits behind the rail front end, clear of the legs
-    xwo = s * x_wo(X_C_FRONT)
-    hb = Part.makeSphere(HP_HEIM_R, V(xh, HP_BEND_Y, HP_Z))
-    hb = hb.cut(cylc(V(xh, HP_BEND_Y, HP_Z), EZ, HP_TUBE_R + 0.3, 140))               # bend tube passes through
-    y_arm = HP_BEND_Y + 17.2
-    arm_pl = boxr(*sorted((xwo, xh)), y_arm, y_arm + TP, HP_Z - 20.0, HP_Z + 20.0)
-    web_pl = boxr(*sorted((xwo, xwo + s * TP)), y_arm, y_arm + 52.0, HP_Z - 25.0, Z_F + 8.0)
-    key_fr = 'hpfr_' + sk
-    add(key_fr, fuse_all([hb, arm_pl, web_pl]), 'Hairpin frame bracket - ' + nm, 'Front suspension', RED)
-    for dy in (27.2, 49.2):
-        for rz in (-30.0, -12.0):                        # on the web, above the bottom flange
-            joint(V(xwo + s * TP, HP_BEND_Y + dy, rz), V(-s, 0, 0), TP + RAIL_TW, 'Rivets - front suspension',
-                  ['rail_' + sk, key_fr])
+    # frame bracket: plate on the outside of the web, ears at the heim (level with the axle, below
+    # the rail), and a gusset that drops from the web plate out to the ears. The heim is outboard of
+    # the rail, behind the torsion bar.
+    xfr = s * WB_FR_X
+    ear = WB_HEIM_HALF + TP / 2.0
+    y0b, y1b = WB_FR_Y - 28.0, WB_FR_Y + 40.0
+    web_lo = Z_F - RAIL_D / 2.0 + RAIL_TF + 2.0          # stay off the flanges
+    web_hi = Z_F + RAIL_D / 2.0 - RAIL_TF - 2.0
+    z_plate0 = max(web_lo, WB_FR_Z - 24.0)               # on the web, around the heim height
+    z_plate1 = min(web_hi, WB_FR_Z + 24.0)
+    web_pl = web_strip(s, y0b, y1b, z_plate0, z_plate1, False, TP)
+    bc, _bd, binv, _bup = rail_frame(WB_FR_Y + WB_HEIM_R + 2.0 + TP / 2.0, s)
+    bx = (bc + binv * (-RAIL_BF / 2.0)).x + s * 1.0     # just outboard of the web, where the rail is here
+    bridge = boxr(*sorted((bx, xfr + s * (ear + TP))), WB_FR_Y + WB_HEIM_R + 2.0,
+                  WB_FR_Y + WB_HEIM_R + 2.0 + TP, WB_FR_Z - 10.0, WB_FR_Z + 16.0)
+    ears = []
+    for dxy in (-ear, ear):
+        xa, xb = sorted((xfr + s * (dxy - TP / 2.0), xfr + s * (dxy + TP / 2.0)))
+        ears.append(boxr(xa, xb, WB_FR_Y - 18.0, WB_FR_Y + WB_HEIM_R + 2.0 + TP,
+                         WB_FR_Z - 16.0, WB_FR_Z + 16.0))
+    key_fr = 'wbfr_' + sk
+    add(key_fr, fuse_all([web_pl, bridge] + ears), 'Wishbone frame bracket - ' + nm, 'Front suspension', RED)
+    drill(key_fr, F_wb, EX, PIN_R, 160)
+    for dy in (4.0, 28.0):
+        cy, _dd, inv, _up = rail_frame(WB_FR_Y + dy, s)
+        org = cy + inv * (-RAIL_BF / 2.0 - TP)            # outboard face of the plate; shank runs inward through it
+        for rz in (Z_F - 28.0, Z_F - 8.0):               # on the web, above the bottom flange
+            joint(V(org.x, org.y, rz), inv, TP + RAIL_TW,
+                  'Rivets - front suspension', ['rail_' + sk, key_fr])
+    add('wbpin_' + sk, cylc(F_wb, EX, PIN_R, 2 * (ear + TP / 2.0) + 6.0),
+        'Wishbone frame pin - ' + nm, 'Front suspension', STEEL)
 
 # --------------------------------------------------------------------------
-# panhard bar (Speedway 27.5" eye to eye, 5/8" tube, 1/2" heims): level, from a bracket on the back of the axle, left of
-# centre, to the outside of the right rail web. The frame end sits behind the front crossmember's end plates (Y 120).
-PAN_Y = 150.0                                         # bar Y
-pan_xa = PAN_AX_X                                     # axle pivot X
-pan_xf = pan_xa - PAN_CC                              # frame pivot X (outside the right rail)
-xw_r = -x_wo(X_C_FRONT)                               # outer face of the right rail web
-ear_dy = PAN_HEIM_HALF + TP / 2.0                     # ear centres either side of the heim
-ear_out = ear_dy + TP / 2.0                           # outer face of each ear pair
+# panhard: the front-most thing on the frame. Both ends are ahead of the rail ends, so the
+# bar stays clear of the rails as the axle rises. The frame end is an adjustable heim.
+# --------------------------------------------------------------------------
+pan_xa, pan_xf = PAN_AX_X, PAN_FR_X
+ear_dy = PAN_HEIM_HALF + TP / 2.0 + 1.0               # ear centres either side of the heim
+ear_out = ear_dy + TP / 2.0
+y_web = Y_RAIL_FRONT                                  # front face of the front crossmember, and of the rails
+# Square to the car, just behind the spring pad: ahead of the rails, behind the axle beam.
+pan_fr_y = (Y_FA + 50.0) + TP + PAN_HEIM_HALF + 2.0   # clear of the pad riser, still ahead of the rails
+pan_ax_y = pan_fr_y
+cm_bot = Z_F - CM_D / 2.0
+P_AX = V(pan_xa, pan_ax_y, PAN_Z)
+P_FR = V(pan_xf, pan_fr_y, PAN_Z)
 
-pan_rod = fuse_all([cyl2(V(pan_xf, PAN_Y, PAN_Z), V(pan_xa, PAN_Y, PAN_Z), PAN_TUBE_R),
-                    cylc(V(pan_xf, PAN_Y, PAN_Z), EY, PAN_HEIM_R, 2 * PAN_HEIM_HALF),
-                    cylc(V(pan_xa, PAN_Y, PAN_Z), EY, PAN_HEIM_R, 2 * PAN_HEIM_HALF)])
-for px in (pan_xf, pan_xa):
-    drill('panhard', V(px, PAN_Y, PAN_Z), EY, PAN_BOLT_R, 40)
-add('panhard', pan_rod, 'Panhard bar (Speedway, 27.5" eye to eye)', 'Front suspension', STEEL)
+def adjustable_panhard(p_ax, p_fr):
+    """Fixed heim at the axle, tube, then a threaded shank, jam nut and heim at the frame."""
+    axis = p_fr - p_ax
+    axis.normalize()
+    thread = 24.0
+    shank_r = 0.50 * IN / 2.0
+    tube_0 = p_ax + axis * (PAN_HEIM_R * 0.55)
+    tube_1 = p_fr - axis * (PAN_HEIM_R * 0.45 + thread)
+    parts = [cylc(p_ax, EY, PAN_HEIM_R, 2 * PAN_HEIM_HALF),
+             cyl2(tube_0, tube_1, PAN_TUBE_R),
+             cyl2(tube_1 - axis * 5.0, p_fr - axis * (PAN_HEIM_R * 0.35), shank_r),
+             hex_nut(tube_1 + axis * 4.5, axis, 0.75 * IN, 5.5),
+             cylc(p_fr, EY, PAN_HEIM_R, 2 * PAN_HEIM_HALF)]
+    for i in range(4):                                    # crests on the exposed thread
+        parts.append(cylc(tube_1 + axis * (9.0 + i * 3.4), axis, shank_r + 0.7, 1.1))
+    return fuse_all(parts)
 
-# frame bracket: a plate on the outside of the right rail web (riveted), stopping above the bar, with an ear pair
-# that hangs down outside the web to the heim (the bar passes under the plate and the rail)
-z_pl0 = PAN_Z + 23.0                                  # bottom of the plate, above the bar
-pan_fr = [boxr(*sorted((xw_r, xw_r - TP)), 128.0, 174.0, z_pl0, Z_F + 8.0)]
-for d in (-ear_dy, ear_dy):
-    pan_fr.append(boxr(pan_xf - 14.0, xw_r - TP, PAN_Y + d - TP / 2.0, PAN_Y + d + TP / 2.0, PAN_Z - 18.0, z_pl0 + 12.0))
-add('panbk_fr', fuse_all(pan_fr), 'Panhard frame bracket', 'Front suspension', RED)
-drill('panbk_fr', V(pan_xf, PAN_Y, PAN_Z), EY, PAN_BOLT_R, 60)
-for dy in (138.0, 164.0):
-    for rz in (-30.0, -12.0):
-        joint(V(xw_r - TP, dy, rz), V(1.0, 0, 0), TP + RAIL_TW, 'Rivets - front suspension', ['rail_R', 'panbk_fr'])
+add('panhard', adjustable_panhard(P_AX, P_FR),
+    'Panhard bar (adjustable heim at the frame)', 'Front suspension', STEEL)
+drill('panhard', P_FR, EY, PAN_BOLT_R, 40)
+drill('panhard', P_AX, EY, PAN_BOLT_R, 40)
+
+# short bracket on the front face, at the bottom of the crossmember. The bar leaves toward +X,
+# so the spine is on the other side. The web plate stops above the pin nut behind the rear ear.
+spine_x1 = -(PAN_HEIM_R + 2.0)
+spine_x0 = spine_x1 - TP
+pan_fr = [boxr(-28.0, 22.0, y_web - TP, y_web, PAN_Z + 11.0, cm_bot + CM_TF)]
+pan_fr.append(boxr(spine_x0, spine_x1, pan_fr_y - ear_out - 2.0, y_web, PAN_Z - 16.0, PAN_Z + 16.0))
+pan_fr.append(boxr(spine_x0, 14.0, pan_fr_y - ear_dy - TP / 2.0, pan_fr_y - ear_dy + TP / 2.0,
+                   PAN_Z - 16.0, PAN_Z + 16.0))
+pan_fr.append(boxr(spine_x0, 14.0, pan_fr_y + ear_dy - TP / 2.0, pan_fr_y + ear_dy + TP / 2.0,
+                   PAN_Z - 16.0, PAN_Z + 16.0))
+add('panbk_fr', fuse_all(pan_fr), 'Panhard frame bracket (center)', 'Front suspension', RED)
+drill('panbk_fr', P_FR, EY, PAN_BOLT_R, 50)
+for dx in (-14.0, 14.0):
+    c = V(dx, y_web - TP / 2.0, cm_bot + CM_TF / 2.0)
+    drill('panbk_fr', c, EY, 4.2, TP + CM_TW + 8.0)
+    drill('cm1', c, EY, 4.2, TP + CM_TW + 8.0)
 
 # custom axle bracket on the spring pad: it clamps to the pad the way the original leaf spring did (saddle plate on the
 # pad, two U-bolts through the pad's holes, a plate under the beam) and is centred on the pad. The top of the saddle is
-# the bearing surface for the torsion arm's roller; the hairpin ears and (on the left) the panhard ears hang off its
-# rear side. The U-bolt bends sit in grooves in the saddle top so the arm clears them.
+# the bearing surface for the torsion arm's roller; the wishbone ears hang off its rear side and (on the
+# left) the panhard ears hang off its front, ahead of the frame. The U-bolt bends sit in grooves in the
+# saddle top so the arm clears them.
 UB_HX, UB_HY = 2.625 * IN / 2.0, 3.0 * IN / 2.0       # U-bolt hole half spacing on the pad: across / along the spring
 UB_R = 6.35                                           # 1/2" U-bolt
 PAD_HALF_Y = 50.0                                     # fore-aft half depth of the axle's spring pad (front axle.FCStd)
@@ -631,13 +773,11 @@ try:
     AX_BOT = _fa.common(Part.makeBox(8, 400, 1000, V(PERCH_X - 4.0, -200, -500))).BoundBox.ZMin   # flat underside at the pad centre
 except Exception:
     AX_BOT = -205.0
-ear_h = HP_HEIM_HALF + TP / 2.0                       # hairpin ear centres either side of the heim
-riser_hx = ear_h + TP / 2.0                           # riser half width = outer face of the ear pair
-web_x0 = pan_xa + 22.0                                # panhard: web plate outboard of the heim, running back to the ears
+wb_ear = WB_HEIM_HALF + TP / 2.0                     # wishbone ear centres either side of the heim
+riser_hx = wb_ear + TP / 2.0                          # riser half width = outer face of the ear pair
 for sk, s in SIDES.items():
     nm = NAME[sk]
     xp = s * PERCH_X
-    legs_z = [HP_Z - HP_HALF, HP_Z + HP_HALF]
     key = 'perchbk_' + sk
     saddle = boxr(*sorted((xp - SADDLE_HX, xp + SADDLE_HX)), PAD_Y0, PAD_Y1, AX_FLAT_TOP, SADDLE_TOP)
     for dy in (-UB_HY, UB_HY):
@@ -645,27 +785,28 @@ for sk, s in SIDES.items():
                                  SADDLE_TOP - GROOVE_D, SADDLE_TOP + 1.0))
     parts = [saddle]
     parts.append(boxr(xp - riser_hx, xp + riser_hx, PAD_Y1, PAD_Y1 + TP,
-                      legs_z[0] - 25.0, legs_z[1] + 25.0))                       # riser behind the pad for the stacked hairpin heims
-    for dx in (-ear_h, ear_h):                                                    # one ear pair serves both heims
+                      WB_AX_Z - 22.0, WB_AX_Z + 22.0))                          # riser behind the pad for the wishbone heim
+    for dx in (-wb_ear, wb_ear):
         parts.append(boxr(xp + dx - TP / 2.0, xp + dx + TP / 2.0,
-                          PAD_Y1 + TP, HP_AXLE_Y + 20.0, legs_z[0] - 18.0, legs_z[1] + 18.0))
+                          PAD_Y1 + TP, WB_AX_Y + 18.0, WB_AX_Z - 16.0, WB_AX_Z + 16.0))
     if sk == 'L':
-        parts.append(boxr(xp - riser_hx, web_x0 + TP, PAD_Y1, PAD_Y1 + TP, PAN_Z - 25.0, PAN_Z + 25.0))   # low riser out to the panhard web, under the hairpin
-        parts.append(boxr(web_x0, web_x0 + TP, PAD_Y1, PAN_Y + ear_out + 1.5, PAN_Z - 25.0, PAN_Z + 25.0))
+        # short mount on the back of the pad, below the wishbone, so the bar stays ahead of the rails
+        spx0 = xp + PAN_HEIM_R + 1.0
+        spx1 = spx0 + TP
+        parts.append(boxr(xp - riser_hx, xp + riser_hx, PAD_Y1, PAD_Y1 + TP, PAN_Z - 14.0, WB_AX_Z - 6.0))
+        parts.append(boxr(spx0, spx1, PAD_Y1, pan_ax_y + ear_out + 2.0, PAN_Z - 14.0, PAN_Z + 14.0))
         for d in (-ear_dy, ear_dy):
-            parts.append(boxr(pan_xa - 14.0, web_x0 + TP / 2.0, PAN_Y + d - TP / 2.0, PAN_Y + d + TP / 2.0,
+            parts.append(boxr(xp - 16.0, spx1, pan_ax_y + d - TP / 2.0, pan_ax_y + d + TP / 2.0,
                               PAN_Z - 16.0, PAN_Z + 16.0))
     shp = fuse_all(parts)
     if _fa is not None:
         shp = shp.cut(_fa)
     add(key, shp, 'Axle bracket on the spring pad - ' + nm, 'Front suspension', RED)
-    for z in legs_z:
-        drill(key, V(s * HP_AXLE_X, HP_AXLE_Y, z), EX, PIN_R, 120)
+    drill(key, V(xp, WB_AX_Y, WB_AX_Z), EX, PIN_R, 120)
     if sk == 'L':
-        drill(key, V(pan_xa, PAN_Y, PAN_Z), EY, PAN_BOLT_R, 60)
-    add('hppin_' + sk, Part.makeCompound([cylc(V(s * HP_AXLE_X, HP_AXLE_Y, z), EX, PIN_R, 2 * (ear_h + TP) + 4)
-                                          for z in legs_z]),
-        'Hairpin axle pins - ' + nm, 'Front suspension', STEEL)
+        drill(key, V(pan_xa, pan_ax_y, PAN_Z), EY, PAN_BOLT_R, 60)
+    add('wbaxpin_' + sk, cylc(V(xp, WB_AX_Y, WB_AX_Z), EX, PIN_R, 2 * (wb_ear + TP / 2.0) + 4.0),
+        'Wishbone axle pin - ' + nm, 'Front suspension', STEEL)
 
     # plate under the beam and the two U-bolts (legs through the pad's holes, bends in the saddle grooves)
     bp_bot = AX_BOT - BP_T
@@ -683,14 +824,42 @@ for sk, s in SIDES.items():
             drill('axplate_' + sk, V(xp + dx, Y_FA + dy, bp_bot + BP_T / 2.0), EZ, UB_R + 0.4, 30)
     add('axubolts_' + sk, Part.makeCompound(ub), 'Axle U-bolts - ' + nm, 'Front suspension', STEEL)
 
-# panhard bolts: head against one ear, nut against the other
-bolts = []
-for px in (pan_xf, pan_xa):
-    y0 = PAN_Y - ear_out - 5.0
-    bolts.append(Part.makeCylinder(PAN_BOLT_R, 2 * ear_out + 10.0, V(px, y0, PAN_Z), EY))
-    bolts.append(Part.makeCylinder(9.5, 5.0, V(px, y0, PAN_Z), EY))
-    bolts.append(Part.makeCylinder(9.0, 5.0, V(px, PAN_Y + ear_out, PAN_Z), EY))
-add('panpins', Part.makeCompound(bolts), 'Panhard bolts', 'Front suspension', STEEL)
+# panhard bolts: the link pins, and two bolts through the front plate into the crossmember web
+pan_bolts = []
+for px in (pan_xa, pan_xf):
+    y0 = pan_ax_y - ear_out - 4.0
+    pan_bolts.append(Part.makeCylinder(PAN_BOLT_R, 2 * ear_out + 8.0, V(px, y0, PAN_Z), EY))
+    pan_bolts.append(Part.makeCylinder(9.5, 4.0, V(px, y0, PAN_Z), EY))
+    pan_bolts.append(Part.makeCylinder(9.0, 4.0, V(px, pan_ax_y + ear_out, PAN_Z), EY))
+for dx in (-14.0, 14.0):
+    pan_bolts.append(Part.makeCylinder(4.0, TP + CM_TW + 2.0, V(dx, y_web - TP - 1.0, cm_bot + CM_TF / 2.0), EY))
+add('panpins', Part.makeCompound(pan_bolts), 'Panhard bolts', 'Front suspension', STEEL)
+
+# --------------------------------------------------------------------------
+# center-mounted steering box. It bolts to the front face of the front crossmember. The sector
+# shaft is fore-aft. The pitman arm is not drawn; nothing is connected to the shaft yet.
+# --------------------------------------------------------------------------
+CM_WEB_Y0 = CM_YS[0] - CM_TW / 2.0                     # front face of the front crossmember web
+PIT_SHAFT_Z = Z_F - 16.0                                # follows the crossmember down with the front rails
+PIT_T = 12.0                                           # sector-shaft boss thickness, along Y
+PIT_Y = 30.0                                           # shaft ends behind the axle beam (clear of Y = 0)
+
+box_y0 = PIT_Y + PIT_T / 2.0 + 2.0
+steer = [boxr(-40.0, 40.0, box_y0, CM_WEB_Y0, Z_F - 26.0, Z_F + 32.0),                    # box
+         boxr(-56.0, 56.0, CM_WEB_Y0 - TP, CM_WEB_Y0, Z_F - 30.0, Z_F + 30.0),            # flange on the web
+         cylc(V(0.0, (box_y0 + CM_WEB_Y0) / 2.0, Z_F + 32.0), EZ, 9.0, 28.0)]            # column stub
+steer.append(Part.makeCylinder(12.7, CM_WEB_Y0 - (PIT_Y - PIT_T / 2.0 - 4.0),
+                               V(0.0, PIT_Y - PIT_T / 2.0 - 4.0, PIT_SHAFT_Z), EY))       # sector shaft
+add('steerbox', fuse_all(steer), 'Steering box (center, on the front crossmember)', 'Steering', RED)
+for dx in (-32.0, 32.0):
+    for dz in (Z_F - 12.0, Z_F + 14.0):
+        bolt_c = V(dx, CM_WEB_Y0 - TP / 2.0, dz)
+        drill('steerbox', bolt_c, EY, 4.2, TP + CM_TW + 6.0)
+        drill('cm1', bolt_c, EY, 4.2, TP + CM_TW + 6.0)
+add('steerbolts', Part.makeCompound([
+    Part.makeCylinder(4.0, TP + CM_TW + 4.0, V(dx, CM_WEB_Y0 - TP - 2.0, dz), EY)
+    for dx in (-32.0, 32.0) for dz in (Z_F - 12.0, Z_F + 14.0)]),
+    'Steering box bolts', 'Steering', STEEL)
 
 # --------------------------------------------------------------------------
 # finalize: drill rivet / pin holes, build the document, save
@@ -747,6 +916,11 @@ _result_ = {'parts': len(PARTS), 'rivets': {g: len(v) // 3 for g, v in RIVETS.it
             'problems': _problems,
             'rails': {k: _report[k] for k in ('rail_L', 'rail_R')},
             'spring_eye_Y': [round(Y_EYE_F, 1), round(Y_EYE_R, 1)], 'eye_Z': round(EYE_Z, 1),
-            'Y_FA': round(Y_FA, 1), 'FA_Y': [round(FA_Y0, 1), round(FA_Y1, 1)]}
+            'Y_FA': round(Y_FA, 1), 'FA_Y': [round(FA_Y0, 1), round(FA_Y1, 1)],
+            'wishbone': {'axle': [round(PERCH_X, 1), round(WB_AX_Y, 1), round(WB_AX_Z, 1)],
+                         'frame': [round(WB_FR_X, 1), round(WB_FR_Y, 1), round(WB_FR_Z, 1)],
+                         'slope_deg': round(math.degrees(math.atan2(WB_FR_Z - WB_AX_Z, WB_FR_Y - WB_AX_Y)), 2)},
+            'Z_F': round(Z_F, 1),
+            'arm_slope_deg': {sk: round(math.degrees(math.atan2(BAR_ZS[sk] - zr, BAR_Y[sk] - yr)), 2) for sk in SIDES}}
 
 print(_result_)
